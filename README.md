@@ -116,7 +116,7 @@ service cloud.firestore {
 
 ## Análise de performance
 
-O relatório de performance está em: **(informe aqui o nome do arquivo ou a ferramenta usada)**.
+O relatório de performance está em: Relatório de Analise de Performance - Loja do Mercador-.pdf e programa utilizado foi Lighthouse da Google.
 
 ## Fluxo de colaboração
 
