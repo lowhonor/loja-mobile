@@ -156,16 +156,61 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  if (loading) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={CORES.dourado} />
-        <Text style={styles.statusText}>O mercador está abrindo o casaco...</Text>
-      </View>
-    );
-  }
+  const renderProductItem = useCallback(
+    ({ item }: { item: Product }) => (
+      <ProductCard
+        product={item}
+        cardWidth={cardWidth}
+        onPress={() => navigation.navigate('Details', { product: item })}
+      />
+    ),
+    [cardWidth, navigation]
+  );
 
-  if (error) {
+  const listHeaderComponent = useMemo(
+    () => (
+      <View style={styles.topSection}>
+        <View style={styles.banner}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.bannerTag}>SEJA BEM-VINDO, FORASTEIRO</Text>
+            <Text style={styles.bannerTitle}>Mercadorias raras, preços justos</Text>
+            <Text style={styles.bannerSubtitle}>
+              {filteredProducts.length} de {products.length} itens à mostra
+            </Text>
+          </View>
+          <TouchableOpacity style={styles.bannerBtn} onPress={() => setModalVisible(true)}>
+            <Text style={styles.bannerBtnText}>Vender item</Text>
+          </TouchableOpacity>
+        </View>
+
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Procurando algo? Item ou categoria..."
+          placeholderTextColor={CORES.textoSuave}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow}>
+          {FILTERS.map((f) => {
+            const active = activeFilter === f.key;
+            return (
+              <TouchableOpacity
+                key={f.key}
+                style={[styles.chip, active && styles.chipActive]}
+                onPress={() => setActiveFilter(f.key)}
+              >
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>{f.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+    ),
+    [filteredProducts.length, products.length, searchQuery, activeFilter]
+  );
+
+  if (error && products.length === 0) {
     return (
       <View style={styles.centered}>
         <Text style={styles.errorText}>{error}</Text>
@@ -175,46 +220,6 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       </View>
     );
   }
-
-  const ListHeader = (
-    <View style={styles.topSection}>
-      <View style={styles.banner}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.bannerTag}>SEJA BEM-VINDO, FORASTEIRO</Text>
-          <Text style={styles.bannerTitle}>Mercadorias raras, preços justos</Text>
-          <Text style={styles.bannerSubtitle}>
-            {filteredProducts.length} de {products.length} itens à mostra
-          </Text>
-        </View>
-        <TouchableOpacity style={styles.bannerBtn} onPress={() => setModalVisible(true)}>
-          <Text style={styles.bannerBtnText}>Vender item</Text>
-        </TouchableOpacity>
-      </View>
-
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Procurando algo? Item ou categoria..."
-        placeholderTextColor={CORES.textoSuave}
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-      />
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow}>
-        {FILTERS.map((f) => {
-          const active = activeFilter === f.key;
-          return (
-            <TouchableOpacity
-              key={f.key}
-              style={[styles.chip, active && styles.chipActive]}
-              onPress={() => setActiveFilter(f.key)}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>{f.label}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
 
   return (
     <View style={styles.container}>
@@ -232,24 +237,26 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         keyExtractor={(item) => item.id}
         columnWrapperStyle={numColumns > 1 ? styles.row : undefined}
         contentContainerStyle={styles.listContent}
-        ListHeaderComponent={ListHeader}
+        ListHeaderComponent={listHeaderComponent}
         ListEmptyComponent={
-          <View style={styles.emptyBox}>
-            <Text style={styles.emptyText}>Nada disso no estoque por enquanto, forasteiro.</Text>
-          </View>
+          loading ? (
+            <View style={styles.emptyBox}>
+              <ActivityIndicator size="large" color={CORES.dourado} />
+              <Text style={styles.statusText}>O mercador está abrindo o casaco...</Text>
+            </View>
+          ) : (
+            <View style={styles.emptyBox}>
+              <Text style={styles.emptyText}>Nada disso no estoque por enquanto, forasteiro.</Text>
+            </View>
+          )
         }
         onEndReached={loadMoreProducts}
         onEndReachedThreshold={0.4}
         initialNumToRender={6}
         maxToRenderPerBatch={6}
         windowSize={5}
-        renderItem={({ item }) => (
-          <ProductCard
-            product={item}
-            cardWidth={cardWidth}
-            onPress={() => navigation.navigate('Details', { product: item })}
-          />
-        )}
+        removeClippedSubviews
+        renderItem={renderProductItem}
         ListFooterComponent={
           loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={CORES.dourado} /> : undefined
         }
