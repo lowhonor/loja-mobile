@@ -5,5 +5,5 @@ export interface Product {
   price: number;
   thumbnail: string;
   category: string;
-  source?: 'api' | 'firebase';
+  source?: 'api' | 'firebase' | 'mercador';
 }

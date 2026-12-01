@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Product } from '../tipos/product';
+import { CORES, formatarPreco } from '../config/tema';
 
 type RootStackParamList = {
   Home: undefined;
@@ -36,16 +37,16 @@ export const DetailsScreen: React.FC<Props> = ({ route }) => {
         <View style={[styles.detailsBox, isLandscape && styles.detailsLandscape]}>
           <Text style={styles.category}>{product.category.toUpperCase()}</Text>
           <Text style={styles.title}>{product.title}</Text>
-          <Text style={styles.price}>R$ {product.price.toFixed(2)}</Text>
+          <Text style={styles.price}>{formatarPreco(product.price)}</Text>
 
           <TouchableOpacity
             style={styles.buyButton}
-            onPress={() => Alert.alert('Compra', `Produto "${product.title}" adicionado ao carrinho.`)}
+            onPress={() => Alert.alert('Boa escolha, forasteiro!', `"${product.title}" foi guardado na sua maleta.`)}
           >
-            <Text style={styles.buyButtonText}>Comprar agora</Text>
+            <Text style={styles.buyButtonText}>Guardar na maleta</Text>
           </TouchableOpacity>
 
-          <Text style={styles.sectionTitle}>Descrição do produto</Text>
+          <Text style={styles.sectionTitle}>Descrição do item</Text>
           <Text style={styles.description}>{product.description}</Text>
         </View>
       </View>
@@ -54,25 +55,25 @@ export const DetailsScreen: React.FC<Props> = ({ route }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF' },
+  container: { flex: 1, backgroundColor: CORES.fundo },
   content: { padding: 16 },
   wrapper: { flexDirection: 'column' },
   wrapperLandscape: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
-  image: { width: '100%', height: 260, backgroundColor: '#F9F9F9', borderRadius: 8 },
+  image: { width: '100%', height: 260, backgroundColor: CORES.painel, borderRadius: 8 },
   imageLandscape: { width: '45%', height: 280 },
   detailsBox: { marginTop: 16 },
   detailsLandscape: { flex: 1, marginTop: 0 },
-  category: { fontSize: 12, color: '#888', marginBottom: 4 },
-  title: { fontSize: 22, fontWeight: 'bold', color: '#222', marginBottom: 8 },
-  price: { fontSize: 28, fontWeight: 'bold', color: '#111', marginBottom: 16 },
+  category: { fontSize: 12, color: CORES.textoSuave, marginBottom: 4 },
+  title: { fontSize: 22, fontWeight: 'bold', color: CORES.texto, marginBottom: 8 },
+  price: { fontSize: 28, fontWeight: 'bold', color: CORES.dourado, marginBottom: 16 },
   buyButton: {
-    backgroundColor: '#3483FA',
+    backgroundColor: CORES.roxo,
     paddingVertical: 14,
     borderRadius: 8,
     alignItems: 'center',
     marginBottom: 24,
   },
   buyButtonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginBottom: 8 },
-  description: { fontSize: 15, color: '#555', lineHeight: 22 },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: CORES.texto, marginBottom: 8 },
+  description: { fontSize: 15, color: CORES.textoSuave, lineHeight: 22 },
 });

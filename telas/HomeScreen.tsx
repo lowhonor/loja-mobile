@@ -17,6 +17,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Product } from '../tipos/product';
 import { fetchProducts, createProductInDb } from '../servicos/ProductService';
 import { ProductCard } from '../componentes/ProductCard';
+import { CORES } from '../config/tema';
 
 type RootStackParamList = {
   Home: undefined;
@@ -25,13 +26,16 @@ type RootStackParamList = {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
-type FilterType = 'all' | 'local' | 'beleza' | 'perfumes';
+type FilterType = 'all' | 'local' | 'armas' | 'cura' | 'tesouros' | 'melhorias' | 'contrabando';
 
 const FILTERS: { key: FilterType; label: string }[] = [
-  { key: 'all', label: 'Todos' },
-  { key: 'local', label: 'Vendedor Local' },
-  { key: 'beleza', label: 'Beleza' },
-  { key: 'perfumes', label: 'Perfumes' },
+  { key: 'all', label: 'Tudo' },
+  { key: 'armas', label: 'Armas' },
+  { key: 'cura', label: 'Cura' },
+  { key: 'tesouros', label: 'Tesouros' },
+  { key: 'melhorias', label: 'Melhorias' },
+  { key: 'local', label: 'Aventureiros' },
+  { key: 'contrabando', label: 'Contrabando' },
 ];
 
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
@@ -88,7 +92,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         setSkip((prev) => prev + 10);
       }
     } catch (err: any) {
-      Alert.alert('Aviso', 'Erro ao carregar mais itens.');
+      Alert.alert('Aviso', 'Não consegui buscar mais mercadorias.');
     } finally {
       setLoadingMore(false);
     }
@@ -99,6 +103,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       const matchesFilter =
         activeFilter === 'all' ||
         (activeFilter === 'local' && item.source === 'firebase') ||
+        (activeFilter === 'contrabando' && item.source === 'api') ||
         item.category?.toLowerCase() === activeFilter;
 
       const q = searchQuery.trim().toLowerCase();
@@ -154,8 +159,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#3483FA" />
-        <Text style={styles.statusText}>Carregando ofertas...</Text>
+        <ActivityIndicator size="large" color={CORES.dourado} />
+        <Text style={styles.statusText}>O mercador está abrindo o casaco...</Text>
       </View>
     );
   }
@@ -175,10 +180,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     <View style={styles.topSection}>
       <View style={styles.banner}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.bannerTag}>OFERTAS DO DIA</Text>
-          <Text style={styles.bannerTitle}>Catálogo + Anúncios Locais</Text>
+          <Text style={styles.bannerTag}>SEJA BEM-VINDO, FORASTEIRO</Text>
+          <Text style={styles.bannerTitle}>Mercadorias raras, preços justos</Text>
           <Text style={styles.bannerSubtitle}>
-            {filteredProducts.length} de {products.length} produtos exibidos
+            {filteredProducts.length} de {products.length} itens à mostra
           </Text>
         </View>
         <TouchableOpacity style={styles.bannerBtn} onPress={() => setModalVisible(true)}>
@@ -188,8 +193,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
       <TextInput
         style={styles.searchInput}
-        placeholder="Buscar produto ou categoria..."
-        placeholderTextColor="#777"
+        placeholder="Procurando algo? Item ou categoria..."
+        placeholderTextColor={CORES.textoSuave}
         value={searchQuery}
         onChangeText={setSearchQuery}
       />
@@ -214,9 +219,9 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Mercado Express</Text>
+        <Text style={styles.headerTitle}>Loja do Mercador</Text>
         <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}>
-          <Text style={styles.addButtonText}>+ Anunciar</Text>
+          <Text style={styles.addButtonText}>+ Negociar</Text>
         </TouchableOpacity>
       </View>
 
@@ -230,7 +235,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         ListHeaderComponent={ListHeader}
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyText}>Nenhum produto encontrado para o filtro atual.</Text>
+            <Text style={styles.emptyText}>Nada disso no estoque por enquanto, forasteiro.</Text>
           </View>
         }
         onEndReached={loadMoreProducts}
@@ -246,23 +251,34 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           />
         )}
         ListFooterComponent={
-          loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color="#3483FA" /> : undefined
+          loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={CORES.dourado} /> : undefined
         }
       />
 
-      <Modal visible={modalVisible} animationType="slide" transparent>
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        transparent
+        supportedOrientations={['portrait', 'landscape']}
+      >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Novo Produto</Text>
+          <ScrollView
+            style={styles.modalContent}
+            contentContainerStyle={styles.modalInner}
+            keyboardShouldPersistTaps="handled"
+          >
+            <Text style={styles.modalTitle}>Oferecer um item</Text>
             <TextInput
               style={styles.input}
-              placeholder="Título do produto"
+              placeholder="Nome do item"
+              placeholderTextColor={CORES.textoSuave}
               value={title}
               onChangeText={setTitle}
             />
             <TextInput
               style={styles.input}
-              placeholder="Preço (ex: 199.90)"
+              placeholder="Preço em pesetas (ex: 1500)"
+              placeholderTextColor={CORES.textoSuave}
               keyboardType="numeric"
               value={price}
               onChangeText={setPrice}
@@ -270,6 +286,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             <TextInput
               style={[styles.input, { height: 80 }]}
               placeholder="Descrição detalhada"
+              placeholderTextColor={CORES.textoSuave}
               multiline
               value={description}
               onChangeText={setDescription}
@@ -282,15 +299,15 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
             <View style={styles.modalActions}>
               <TouchableOpacity onPress={() => setModalVisible(false)} style={styles.cancelBtn}>
-                <Text>Cancelar</Text>
+                <Text style={styles.cancelText}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={handleSaveProduct} style={styles.saveBtn} disabled={saving}>
-                <Text style={{ color: '#FFF', fontWeight: 'bold' }}>
+                <Text style={styles.saveText}>
                   {saving ? 'Comprimindo e Salvando...' : 'Publicar'}
                 </Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </View>
@@ -298,10 +315,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#EBEBEB' },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  container: { flex: 1, backgroundColor: CORES.fundo },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: CORES.fundo },
   header: {
-    backgroundColor: '#FFE600',
+    backgroundColor: CORES.painel,
     paddingTop: 48,
     paddingBottom: 14,
     paddingHorizontal: 16,
@@ -309,14 +326,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#333' },
-  addButton: { backgroundColor: '#3483FA', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 },
+  headerTitle: { fontSize: 20, fontWeight: 'bold', color: CORES.dourado },
+  addButton: { backgroundColor: CORES.roxo, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 },
   addButtonText: { color: '#FFF', fontWeight: 'bold' },
   listContent: { padding: 16 },
   row: { justifyContent: 'space-between' },
   topSection: { marginBottom: 12 },
   banner: {
-    backgroundColor: '#1E293B',
+    backgroundColor: CORES.painel,
+    borderWidth: 1,
+    borderColor: CORES.dourado,
     borderRadius: 10,
     padding: 14,
     flexDirection: 'row',
@@ -324,11 +343,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12,
   },
-  bannerTag: { color: '#FFE600', fontSize: 11, fontWeight: 'bold', marginBottom: 2 },
+  bannerTag: { color: CORES.dourado, fontSize: 11, fontWeight: 'bold', marginBottom: 2 },
   bannerTitle: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
-  bannerSubtitle: { color: '#CBD5E1', fontSize: 12, marginTop: 2 },
+  bannerSubtitle: { color: CORES.textoSuave, fontSize: 12, marginTop: 2 },
   bannerBtn: {
-    backgroundColor: '#00A650',
+    backgroundColor: CORES.roxo,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 6,
@@ -336,42 +355,45 @@ const styles = StyleSheet.create({
   },
   bannerBtnText: { color: '#FFF', fontWeight: 'bold', fontSize: 12 },
   searchInput: {
-    backgroundColor: '#FFF',
+    backgroundColor: CORES.painel,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#222',
+    color: CORES.texto,
     borderWidth: 1,
-    borderColor: '#DDD',
+    borderColor: CORES.borda,
     marginBottom: 10,
   },
   filterRow: { flexDirection: 'row' },
   chip: {
-    backgroundColor: '#FFF',
+    backgroundColor: CORES.painel,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: '#DDD',
+    borderColor: CORES.borda,
   },
-  chipActive: { backgroundColor: '#3483FA', borderColor: '#3483FA' },
-  chipText: { fontSize: 12, color: '#333', fontWeight: '600' },
+  chipActive: { backgroundColor: CORES.roxo, borderColor: CORES.dourado },
+  chipText: { fontSize: 12, color: CORES.textoSuave, fontWeight: '600' },
   chipTextActive: { color: '#FFF' },
   emptyBox: { padding: 24, alignItems: 'center' },
-  emptyText: { color: '#555', fontSize: 14, textAlign: 'center' },
-  statusText: { marginTop: 10, color: '#555' },
-  errorText: { color: '#D32F2F', textAlign: 'center', marginBottom: 12, fontSize: 16 },
-  retryButton: { backgroundColor: '#3483FA', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 6 },
+  emptyText: { color: CORES.textoSuave, fontSize: 14, textAlign: 'center' },
+  statusText: { marginTop: 10, color: CORES.textoSuave },
+  errorText: { color: CORES.erro, textAlign: 'center', marginBottom: 12, fontSize: 16 },
+  retryButton: { backgroundColor: CORES.roxo, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 6 },
   retryText: { color: '#FFF', fontWeight: 'bold' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
-  modalContent: { backgroundColor: '#FFF', borderRadius: 10, padding: 20 },
-  modalTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 12 },
-  input: { borderWidth: 1, borderColor: '#CCC', borderRadius: 6, padding: 10, marginBottom: 10 },
-  imagePickerBtn: { backgroundColor: '#EEE', padding: 12, borderRadius: 6, alignItems: 'center', marginBottom: 16 },
-  imagePickerText: { color: '#333', fontWeight: '600' },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 },
+  modalContent: { flexGrow: 0, backgroundColor: CORES.painel, borderRadius: 10, borderWidth: 1, borderColor: CORES.dourado },
+  modalInner: { padding: 20 },
+  modalTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 12, color: CORES.dourado },
+  input: { borderWidth: 1, borderColor: CORES.borda, color: CORES.texto, borderRadius: 6, padding: 10, marginBottom: 10 },
+  imagePickerBtn: { backgroundColor: CORES.borda, padding: 12, borderRadius: 6, alignItems: 'center', marginBottom: 16 },
+  imagePickerText: { color: CORES.texto, fontWeight: '600' },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
   cancelBtn: { padding: 10 },
-  saveBtn: { backgroundColor: '#00A650', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 6 },
+  cancelText: { color: CORES.textoSuave },
+  saveText: { color: CORES.texto, fontWeight: 'bold' },
+  saveBtn: { backgroundColor: CORES.roxo, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 6 },
 });

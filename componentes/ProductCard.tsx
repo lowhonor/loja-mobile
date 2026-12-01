@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { Product } from '../tipos/product';
+import { CORES, formatarPreco } from '../config/tema';
 
 interface Props {
   product: Product;
@@ -8,13 +9,19 @@ interface Props {
   cardWidth: number;
 }
 
+const SELOS = {
+  mercador: 'Estoque do Mercador',
+  firebase: 'Oferta de Aventureiro',
+  api: 'Contrabando',
+};
+
 export const ProductCard: React.FC<Props> = ({ product, onPress, cardWidth }) => {
   const [imageLoading, setImageLoading] = useState(true);
 
   return (
     <TouchableOpacity style={[styles.card, { width: cardWidth }]} onPress={onPress} activeOpacity={0.8}>
       <View style={styles.imageContainer}>
-        {imageLoading && <ActivityIndicator style={styles.loader} color="#FFE600" />}
+        {imageLoading && <ActivityIndicator style={styles.loader} color={CORES.dourado} />}
         <Image
           source={{ uri: product.thumbnail }}
           style={styles.image}
@@ -26,9 +33,9 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, cardWidth }) =>
         <Text style={styles.title} numberOfLines={2}>
           {product.title}
         </Text>
-        <Text style={styles.price}>R$ {product.price.toFixed(2)}</Text>
+        <Text style={styles.price}>{formatarPreco(product.price)}</Text>
         <Text style={styles.badge}>
-          {product.source === 'firebase' ? 'Vendedor Local' : 'Catálogo Oficial'}
+          {SELOS[product.source ?? 'api']}
         </Text>
       </View>
     </TouchableOpacity>
@@ -37,7 +44,9 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, cardWidth }) =>
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFF',
+    backgroundColor: CORES.painel,
+    borderWidth: 1,
+    borderColor: CORES.borda,
     borderRadius: 8,
     marginBottom: 12,
     overflow: 'hidden',
@@ -50,7 +59,7 @@ const styles = StyleSheet.create({
   imageContainer: {
     width: '100%',
     height: 140,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: CORES.painel,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -66,18 +75,18 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 14,
-    color: '#333',
+    color: CORES.texto,
     marginBottom: 4,
     height: 36,
   },
   price: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#111',
+    color: CORES.dourado,
   },
   badge: {
     fontSize: 11,
-    color: '#00A650',
+    color: CORES.textoSuave,
     marginTop: 4,
     fontWeight: '600',
   },

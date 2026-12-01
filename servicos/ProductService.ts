@@ -3,8 +3,11 @@ import { collection, getDocs, addDoc, query, orderBy } from 'firebase/firestore'
 import * as ImageManipulator from 'expo-image-manipulator';
 import { db } from '../config/firebase';
 import { Product } from '../tipos/product';
+import { CATALOGO } from '../config/catalogo';
 
 const API_URL = 'https://dummyjson.com/products';
+// A API informa preços em dólar; a loja trabalha em pesetas
+const PESETAS_POR_DOLAR = 100;
 
 const CATEGORY_TRANSLATIONS: Record<string, string> = {
   beauty: 'Beleza',
@@ -133,7 +136,7 @@ const fetchApiPage = async (limit: number, skip: number): Promise<Product[]> => 
     id: `api-${item.id}`,
     title: translateText(item.title, true),
     description: translateText(item.description, false),
-    price: item.price,
+    price: Math.round(item.price * PESETAS_POR_DOLAR),
     thumbnail: item.thumbnail,
     category: translateCategory(item.category),
     source: 'api',
@@ -167,7 +170,7 @@ export const fetchProducts = async (limit = 10, skip = 0): Promise<Product[]> =>
         fetchApiPage(limit, skip),
       ]);
       console.log(`[fetchProducts] total em ${Date.now() - start}ms`);
-      return [...firebaseProducts, ...apiProducts];
+      return [...firebaseProducts, ...CATALOGO, ...apiProducts];
     }
 
     const more = await fetchApiPage(limit, skip);
@@ -195,7 +198,7 @@ export const createProductInDb = async (
       description,
       price,
       thumbnail: compressedBase64,
-      category: 'Destaque Local',
+      category: 'Aventureiros',
       createdAt: Date.now(),
     });
   } catch (error) {
